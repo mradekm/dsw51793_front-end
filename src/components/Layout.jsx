@@ -7,7 +7,11 @@ export default function Layout() {
       <header className="header">
         <div className="header-inner">
           <Link className="brand" to="/">
-            Weather App
+            <span className="brand-icon" aria-hidden="true">
+              ☁
+            </span>
+            <span className="brand-text">Meteo DSW</span>
+            <span className="brand-tagline">prognoza • 5 dni</span>
           </Link>
 
           <nav className="nav" aria-label="Nawigacja">

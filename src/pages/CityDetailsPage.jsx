@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useReducer } from 'react'
 import { useSelector } from 'react-redux'
 import { Link, useParams } from 'react-router-dom'
-import ForecastDayCard from '../components/ForecastDayCard.jsx'
+import ForecastTable from '../components/ForecastTable.jsx'
 import WeatherIcon from '../components/WeatherIcon.jsx'
 import WeatherStat from '../components/WeatherStat.jsx'
 import { findCityById } from '../data/cities.js'
@@ -88,20 +88,15 @@ export default function CityDetailsPage() {
       <section className="panel" style={{ marginTop: '1rem' }}>
         <h2 style={{ margin: 0 }}>Prognoza na 5 dni</h2>
         <p className="muted" style={{ marginTop: '0.35rem' }}>
-          Kliknij dzień, aby zobaczyć szczegóły (sterowane przez <code>useReducer</code>).
+          Kliknij wiersz, aby zobaczyć szczegóły (sterowane przez <code>useReducer</code>).
         </p>
 
-        <div className="forecast" style={{ marginTop: '0.8rem' }}>
-          {city.forecast.map((day, idx) => (
-            <ForecastDayCard
-              key={day.date}
-              day={day}
-              unit={unit}
-              selected={idx === state.selectedIndex}
-              onSelect={() => dispatch({ type: 'setSelectedIndex', index: idx })}
-            />
-          ))}
-        </div>
+        <ForecastTable
+          days={city.forecast}
+          unit={unit}
+          selectedIndex={state.selectedIndex}
+          onSelect={(idx) => dispatch({ type: 'setSelectedIndex', index: idx })}
+        />
       </section>
 
       {selectedDay && (

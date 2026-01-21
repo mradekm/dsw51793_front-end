@@ -1,11 +1,9 @@
-﻿import { useCallback, useEffect, useMemo, useReducer, useState } from 'react'
+import { useCallback, useEffect, useMemo, useReducer, useState } from 'react'
 import { useSelector } from 'react-redux'
 import { Link } from 'react-router-dom'
-import CityCard from '../components/CityCard.jsx'
-import ForecastDayCard from '../components/ForecastDayCard.jsx'
+import ForecastTable from '../components/ForecastTable.jsx'
 import SearchBar from '../components/SearchBar.jsx'
 import WeatherIcon from '../components/WeatherIcon.jsx'
-import WeatherStat from '../components/WeatherStat.jsx'
 import { cities } from '../data/cities.js'
 import { selectTemperatureUnit } from '../store/unitsSlice.js'
 import { formatTemperatureFromC } from '../utils/temperature.js'
@@ -25,18 +23,12 @@ export default function CitiesPage() {
   const unit = useSelector(selectTemperatureUnit)
 
   const [query, setQuery] = useState('')
-  const [selectedCityId, setSelectedCityId] = useState(null)
+  const [selectedCityId, setSelectedCityId] = useState(cities[0]?.id ?? null)
   const [previewState, previewDispatch] = useReducer(previewReducer, {
     selectedDayIndex: 0,
   })
 
   const onQueryChange = useCallback((value) => setQuery(value), [])
-  const onPreview = useCallback((cityId) => setSelectedCityId(cityId), [])
-
-  useEffect(() => {
-    // When user changes selected city, reset selected forecast day.
-    previewDispatch({ type: 'reset' })
-  }, [selectedCityId])
 
   const normalizedQuery = query.trim().toLowerCase()
 
@@ -46,94 +38,123 @@ export default function CitiesPage() {
     return cities.filter((c) => c.name.toLowerCase().includes(normalizedQuery))
   }, [normalizedQuery])
 
+  const activeCityId = useMemo(() => {
+    if (!selectedCityId) return filteredCities[0]?.id ?? null
+    if (filteredCities.some((c) => c.id === selectedCityId)) return selectedCityId
+    return filteredCities[0]?.id ?? null
+  }, [filteredCities, selectedCityId])
+
+  useEffect(() => {
+    // When user changes selected city, reset selected forecast day.
+    previewDispatch({ type: 'reset' })
+  }, [activeCityId])
+
   const selectedCity = useMemo(() => {
-    if (!selectedCityId) return null
-    return cities.find((c) => c.id === selectedCityId) ?? null
-  }, [selectedCityId])
+    if (!activeCityId) return null
+    return cities.find((c) => c.id === activeCityId) ?? null
+  }, [activeCityId])
 
   return (
     <div>
-      <section className="panel">
-        <h1 style={{ margin: 0 }}>Lista miejscowości</h1>
-        <p className="muted" style={{ marginTop: '0.35rem', marginBottom: '0.9rem' }}>
-          Wpisz nazwę, aby przefiltrować listę. Kliknij „Podgląd”, aby przełączać się między miastami (useState).
-        </p>
-
-        <div className="row">
-          <div style={{ minWidth: 240, flex: '2 1 320px' }}>
+      <div className="page-grid">
+        <aside className="panel sidebar" aria-label="Lista miast">
+          <h1 className="section-title">Miejscowości</h1>
+          <div className="sidebar-search">
             <SearchBar value={query} onChange={onQueryChange} />
+            <div className="muted" style={{ marginTop: '0.5rem' }}>
+              Widocznych: {filteredCities.length}
+            </div>
           </div>
-          <div className="muted" style={{ textAlign: 'right', flex: '1 1 200px' }}>
-            Widocznych miast: {filteredCities.length}
-          </div>
-        </div>
-      </section>
 
-      <section className="grid" aria-label="Lista miast">
-        {filteredCities.map((city) => (
-          <CityCard key={city.id} city={city} unit={unit} onPreview={onPreview} />
-        ))}
-      </section>
+          <ul className="city-list">
+            {filteredCities.map((city) => {
+              const active = city.id === activeCityId
 
-      {selectedCity && (
-        <section
-          className="panel"
-          style={{ marginTop: '1rem' }}
-          aria-label="Podgląd wybranej miejscowości"
-        >
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              gap: '1rem',
-              flexWrap: 'wrap',
-            }}
-          >
-            <div>
-              <h2 style={{ margin: 0 }}>{selectedCity.name}</h2>
-              <div className="muted" style={{ marginTop: '0.25rem' }}>
-                Aktualnie: {formatTemperatureFromC(selectedCity.current.tempC, unit)}{' '}
-                <span style={{ marginLeft: '0.35rem' }}>
-                  <WeatherIcon condition={selectedCity.current.condition} size={22} />
-                </span>
+              return (
+                <li key={city.id} className={active ? 'active' : undefined}>
+                  <button
+                    type="button"
+                    className="city-row"
+                    onClick={() => setSelectedCityId(city.id)}
+                    aria-current={active ? 'true' : undefined}
+                  >
+                    <div className="city-row-main">
+                      <div className="city-row-name">{city.name}</div>
+                      <div className="city-row-meta">
+                        <span className="muted">({city.country})</span>
+                      </div>
+                    </div>
+                    <div className="city-row-kpi">
+                      <div className="city-row-temp">
+                        {formatTemperatureFromC(city.current.tempC, unit)}
+                      </div>
+                      <WeatherIcon condition={city.current.condition} size={18} />
+                    </div>
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+        </aside>
+
+        <main className="panel content" aria-label="Podgląd wybranego miasta">
+          {!selectedCity ? (
+            <div className="muted">Brak miasta do wyświetlenia.</div>
+          ) : (
+            <>
+              <div className="city-hero">
+                <div>
+                  <div className="muted">{selectedCity.country}</div>
+                  <h2 className="city-title">{selectedCity.name}</h2>
+                  <div className="city-subtitle">
+                    Aktualnie: <strong>{formatTemperatureFromC(selectedCity.current.tempC, unit)}</strong>{' '}
+                    <span style={{ marginLeft: '0.35rem' }}>
+                      <WeatherIcon condition={selectedCity.current.condition} size={20} />
+                    </span>
+                  </div>
+                </div>
+
+                <div className="actions" style={{ marginTop: 0 }}>
+                  <Link to={`/city/${selectedCity.id}`}>Szczegóły →</Link>
+                </div>
               </div>
-            </div>
 
-            <div className="actions" style={{ marginTop: 0 }}>
-              <Link to={`/city/${selectedCity.id}`}>Przejdź do szczegółów →</Link>
-            </div>
-          </div>
+              <div className="info-grid">
+                <div className="info-row">
+                  <div className="info-label">Opady</div>
+                  <div className="info-value">
+                    {selectedCity.current.precipProb}% • {selectedCity.current.precipType} • {selectedCity.current.precipMm} mm/m²
+                  </div>
+                </div>
+                <div className="info-row">
+                  <div className="info-label">Wiatr</div>
+                  <div className="info-value">
+                    {selectedCity.current.windKmh} km/h ({selectedCity.current.windDir})
+                  </div>
+                </div>
+                <div className="info-row">
+                  <div className="info-label">Zachmurzenie</div>
+                  <div className="info-value">{selectedCity.current.cloudiness}%</div>
+                </div>
+              </div>
 
-          <div className="stats">
-            <WeatherStat
-              label="Opady (prawdopodobieństwo / rodzaj / ilość)"
-              value={`${selectedCity.current.precipProb}% • ${selectedCity.current.precipType} • ${selectedCity.current.precipMm} mm/m²`}
-            />
-            <WeatherStat
-              label="Wiatr (prędkość / kierunek)"
-              value={`${selectedCity.current.windKmh} km/h (${selectedCity.current.windDir})`}
-            />
-            <WeatherStat label="Zachmurzenie" value={`${selectedCity.current.cloudiness}%`} />
-          </div>
+              <h3 className="section-title" style={{ marginTop: '1.2rem' }}>
+                Prognoza 5-dniowa
+              </h3>
+              <div className="muted" style={{ marginTop: '0.35rem' }}>
+                Kliknij wiersz, aby wybrać dzień (useReducer).
+              </div>
 
-          <h3 style={{ marginTop: '1.1rem', marginBottom: '0.25rem' }}>Prognoza na 5 dni</h3>
-          <p className="muted" style={{ marginTop: 0 }}>
-            Kliknij dzień, aby przełączać szczegóły prognozy w podglądzie (useReducer).
-          </p>
-
-          <div className="forecast" style={{ marginTop: '0.8rem' }}>
-            {selectedCity.forecast.map((day, idx) => (
-              <ForecastDayCard
-                key={day.date}
-                day={day}
+              <ForecastTable
+                days={selectedCity.forecast}
                 unit={unit}
-                selected={idx === previewState.selectedDayIndex}
-                onSelect={() => previewDispatch({ type: 'setSelectedDayIndex', index: idx })}
+                selectedIndex={previewState.selectedDayIndex}
+                onSelect={(idx) => previewDispatch({ type: 'setSelectedDayIndex', index: idx })}
               />
-            ))}
-          </div>
-        </section>
-      )}
+            </>
+          )}
+        </main>
+      </div>
     </div>
   )
 }

@@ -1,11 +1,19 @@
 ﻿:root {
-  --bg: #0b1220;
-  --panel: #0f1a2d;
-  --panel-2: #0c1628;
-  --text: #e5e7eb;
-  --muted: rgba(229, 231, 235, 0.7);
-  --border: rgba(148, 163, 184, 0.25);
-  --accent: #60a5fa;
+  --bg: #f2f4f7;
+  --surface: #ffffff;
+  --surface-2: #fafafa;
+  --border: #d7dce3;
+
+  --text: #111827;
+  --muted: rgba(17, 24, 39, 0.65);
+
+  --brand: #1f4aa8;
+  --brand-2: #2b6cb0;
+  --brand-contrast: #ffffff;
+
+  --link: #1f4aa8;
+
+  --shadow: 0 2px 10px rgba(17, 24, 39, 0.08);
 
   font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
   line-height: 1.5;
@@ -14,6 +22,7 @@
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  color-scheme: light;
 }
 
 * {
@@ -24,19 +33,24 @@ body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
-  background: radial-gradient(1200px 800px at 20% 0%, #1e3a8a 0%, transparent 45%),
-    radial-gradient(900px 600px at 90% 10%, #0ea5e9 0%, transparent 35%),
-    var(--bg);
+  background: var(--bg);
   color: var(--text);
 }
 
 a {
-  color: inherit;
+  color: var(--link);
   text-decoration: none;
 }
 
 a:hover {
   text-decoration: underline;
+}
+
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  background: rgba(17, 24, 39, 0.06);
+  padding: 0.15rem 0.35rem;
+  border-radius: 6px;
 }
 
 button,
@@ -46,27 +60,34 @@ select {
 }
 
 button {
-  border-radius: 10px;
+  border-radius: 8px;
   border: 1px solid var(--border);
-  background: rgba(255, 255, 255, 0.06);
+  background: var(--surface);
   color: var(--text);
-  padding: 0.55rem 0.85rem;
+  padding: 0.5rem 0.75rem;
   cursor: pointer;
 }
 
 button:hover {
-  background: rgba(255, 255, 255, 0.1);
+  background: var(--surface-2);
 }
 
 input,
 select {
-  border-radius: 10px;
+  border-radius: 8px;
   border: 1px solid var(--border);
-  background: rgba(255, 255, 255, 0.06);
+  background: var(--surface);
   color: var(--text);
   padding: 0.55rem 0.75rem;
 }
 
+input:focus,
+select:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(31, 74, 168, 0.18);
+  border-color: rgba(31, 74, 168, 0.45);
+}
+
 input::placeholder {
-  color: rgba(229, 231, 235, 0.55);
+  color: rgba(17, 24, 39, 0.45);
 }

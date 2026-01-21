@@ -2,8 +2,9 @@ import WeatherIcon from './WeatherIcon.jsx'
 import { formatDayLabel } from '../utils/date.js'
 import { formatTemperatureRangeFromC } from '../utils/temperature.js'
 
+// (Legacy component kept for reference; the app uses ForecastTable now.)
 export default function ForecastDayCard({ day, unit, selected, onSelect }) {
-  const className = `tab ${selected ? 'active' : ''}`
+  const className = `card forecast-day ${selected ? 'active' : ''}`
 
   return (
     <button

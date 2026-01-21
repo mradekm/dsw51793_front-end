@@ -18,11 +18,8 @@ export default function UnitSwitcher() {
   )
 
   return (
-    <label
-      className="muted"
-      style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}
-    >
-      Jednostka
+    <label className="unit-switcher">
+      <span className="unit-switcher-label">Jednostka</span>
       <select value={unit} onChange={onChange} aria-label="Jednostka temperatury">
         <option value={TemperatureUnit.C}>°C</option>
         <option value={TemperatureUnit.F}>°F</option>
